@@ -1,0 +1,112 @@
+<aside class="admin-sidebar">
+    <div class="sidebar-card">
+
+        <!-- LOGO -->
+        <div class="sidebar-logo">
+            @if($globalSettings && $globalSettings->logo)
+            <img src="{{ asset('storage/'.$globalSettings->logo) }}" alt="Logo">
+            @else
+            <div class="logo-box">SK</div>
+            @endif
+
+            <div class="logo-text">
+                <strong>S. Kumar</strong>
+                <span>Furniture</span>
+            </div>
+        </div>
+
+        <!-- MENU -->
+        <ul class="sidebar-menu flex-grow-1">
+
+            {{-- Dashboard (ALL ROLES) --}}
+            <li class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                <a href="{{ route('admin.dashboard') }}">
+                    <span class="icon-box"><i class="bi bi-speedometer2"></i></span>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+            </li>
+
+            {{-- Users (ADMIN ONLY) --}}
+            @if(auth()->user()->hasRole('admin'))
+            <li class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.users.index') }}">
+                    <span class="icon-box"><i class="bi bi-people"></i></span>
+                    <span class="menu-text">Users</span>
+                </a>
+            </li>
+            @endif
+
+            {{-- Orders (ALL ROLES) --}}
+            <li class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.orders.index') }}">
+                    <span class="icon-box"><i class="bi bi-cart"></i></span>
+                    <span class="menu-text">Orders</span>
+                </a>
+            </li>
+
+            {{-- Products & Categories (ADMIN + SUBADMIN) --}}
+            @if(auth()->user()->hasAnyRole(['admin','sub_admin']))
+            <li class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.products.index') }}">
+                    <span class="icon-box"><i class="bi bi-box-seam"></i></span>
+                    <span class="menu-text">Products</span>
+                </a>
+            </li>
+
+            <li class="{{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.categories.index') }}">
+                    <span class="icon-box"><i class="bi bi-tags"></i></span>
+                    <span class="menu-text">Categories</span>
+                </a>
+            </li>
+            @endif
+
+            {{-- Customers (ADMIN + SUBADMIN) --}}
+            @if(auth()->user()->hasAnyRole(['admin','sub_admin']))
+            <li class="{{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.customers.index') }}">
+                    <span class="icon-box"><i class="bi bi-people"></i></span>
+                    <span class="menu-text">Customers</span>
+                </a>
+            </li>
+            @endif
+
+            {{-- Reports (ADMIN + SUBADMIN) --}}
+            @if(auth()->user()->hasAnyRole(['admin','sub_admin']))
+            <li class="{{ request()->routeIs('admin.reports') ? 'active' : '' }}">
+                <a href="{{ route('admin.reports') }}">
+                    <span class="icon-box"><i class="bi bi-bar-chart"></i></span>
+                    <span class="menu-text">Reports</span>
+                </a>
+            </li>
+            @endif
+
+            {{-- Settings (ADMIN ONLY) --}}
+            @if(auth()->user()->hasRole('admin'))
+            <li class="{{ request()->routeIs('admin.settings') ? 'active' : '' }}">
+                <a href="{{ route('admin.settings') }}">
+                    <span class="icon-box"><i class="bi bi-gear"></i></span>
+                    <span class="menu-text">Settings</span>
+                </a>
+            </li>
+            @endif
+
+            {{-- Logout (ALL ROLES) --}}
+            <li class="p-2">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+
+
+                    <button type="submit" class="w-100 sidebar-logout-btn">
+                        <span class="icon-box ">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </span>
+                        <span class="menu-text">Logout</span>
+                    </button>
+
+                </form>
+            </li>
+
+        </ul>
+    </div>
+</aside>

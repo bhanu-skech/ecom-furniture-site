@@ -1,0 +1,84 @@
+@extends('frontend.layouts.auth')
+
+@section('title', 'Register | S.Kumar Furniture')
+
+@section('content')
+
+<section class="auth-wrapper">
+    <div class="auth-bg"></div>
+
+    <div class="auth-card">
+        <div class="auth-user-icon">
+            <i class="bi bi-person-plus-fill"></i>
+        </div>
+
+        <h2>Create your account</h2>
+        <p class="auth-sub">Register to get started</p>
+
+        <form onsubmit="event.preventDefault(); sendRegisterOtp();">
+            @csrf
+
+            <!-- NAME -->
+            <div class="auth-field">
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="Your name" required>
+            </div>
+
+            <!-- EMAIL OR PHONE -->
+            <div class="auth-field">
+                <label>Email or Phone</label>
+                <input type="text" id="registerLogin" placeholder="Email or phone" required>
+                <small class="error-text" id="registerLoginError"></small>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="auth-field password-field">
+                <label>Password</label>
+                <input type="password" id="registerPassword" placeholder="Create password" required>
+
+                <button type="button" class="toggle-password" onclick="togglePassword('registerPassword', this)">
+                    <i class="bi bi-eye"></i>
+                </button>
+
+                <small class="error-text" id="registerPasswordError"></small>
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="auth-field password-field">
+                <label>Confirm Password</label>
+                <input type="password" id="registerConfirmPassword" placeholder="Confirm password" required>
+
+                <button type="button" class="toggle-password" onclick="togglePassword('registerConfirmPassword', this)">
+                    <i class="bi bi-eye"></i>
+                </button>
+
+                <small class="error-text" id="confirmPasswordError"></small>
+            </div>
+
+            <!-- SEND OTP -->
+            <button type="submit" class="auth-btn">
+                Send OTP
+            </button>
+
+            <!-- OTP BOX -->
+            <div class="auth-field" id="otpBox" style="display:none;">
+                <label>Enter OTP</label>
+                <input type="text" id="otp" placeholder="6 digit OTP">
+
+
+                <button type="button" class="auth-btn" onclick="verifyRegisterOtp()">
+                    Verify OTP
+                </button>
+                <small id="otpError" class="error-text"></small>
+            </div>
+
+
+            <p class="auth-switch">
+                Already Have an Account?
+                <a href="{{ route('login') }}"> Login</a>
+            </p>
+        </form>
+    </div>
+</section>
+
+@endsection
