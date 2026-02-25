@@ -11,7 +11,7 @@
 
             <h1>
                 Discover Your<br>
-                Perfect Furniture
+                Perfect Furniture From S.Kumar Furniture
             </h1>
 
             <p>
