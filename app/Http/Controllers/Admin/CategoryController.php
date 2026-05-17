@@ -10,10 +10,19 @@ use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::latest()->get();
-        return view('admin.categories.index', compact('categories'));
+        $search = trim((string) $request->query('search', ''));
+
+        $categories = Category::when($search !== '', function ($query) use ($search) {
+            $query->where('name', 'like', "%{$search}%")
+                ->orWhere('slug', 'like', "%{$search}%");
+        })
+            ->latest()
+            ->paginate(15)
+            ->appends(['search' => $search]);
+
+        return view('admin.categories.index', compact('categories', 'search'));
     }
 
     public function create()

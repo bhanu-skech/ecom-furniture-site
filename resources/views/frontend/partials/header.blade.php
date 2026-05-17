@@ -6,19 +6,19 @@
             <img src="{{ asset('assets/images/logo.png') }}" alt="S.Kumar Furniture">
         </div>
 
-        <div class="header-search">
-            <input type="text" placeholder="Search furniture...">
-            <button><i class="bi bi-search"></i></button>
-        </div>
+        <form class="header-search" action="{{ route('search') }}" method="get" role="search">
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="e.g. bed under 10000, sofa, dining…" autocomplete="off">
+            <button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+        </form>
 
         <nav class="nav">
             <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
-            <a href="{{ route('shop') }}" class="{{ request()->routeIs('shop', 'shop.*') ? 'active' : '' }}">
+            <a href="{{ route('shop') }}" class="{{ request()->routeIs('shop') && !request()->routeIs('search') ? 'active' : '' }}">
                 Shop
             </a>
-            <a href="#">Categories</a>
-            <a href="#">About Us</a>
-            <a href="#">Contact</a>
+            <a href="{{ route('categories') }}" class="{{ request()->routeIs('categories') ? 'active' : '' }}">Categories</a>
+            <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">About Us</a>
+            <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">Contact</a>
 
             <!-- indicator line -->
             <span class="nav-indicator"></span>
@@ -35,6 +35,9 @@
                     @auth('customer')
                     <a href="{{ route('customer.profile') }}">
                         <i class="bi bi-person"></i> View Profile
+                    </a>
+                    <a href="{{ route('customer.orders.index') }}">
+                        <i class="bi bi-bag"></i> My Orders
                     </a>
 
                     <form method="POST" action="{{ route('customer.logout') }}">
@@ -58,9 +61,12 @@
 
 
             <div class="header-cart">
-                <a href="#">
+                @php
+                $cartCount = collect(session('cart', []))->sum('quantity');
+                @endphp
+                <a href="{{ route('cart.index') }}">
                     <i class="bi bi-cart3"></i>
-                    <span class="cart-count">2</span>
+                    <span class="cart-count">{{ $cartCount }}</span>
                 </a>
             </div>
 

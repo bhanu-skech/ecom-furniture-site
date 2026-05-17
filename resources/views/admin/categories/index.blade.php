@@ -8,9 +8,15 @@
 
     <div class="table-head">
         <h5>Categories</h5>
-        <a href="{{ route('admin.categories.create') }}" class="btn btn-warning btn-sm">
-            + Add Category
-        </a>
+        <div class="table-actions">
+            <form class="table-search" data-live-search method="GET" action="{{ route('admin.categories.index') }}">
+                <i class="bi bi-search"></i>
+                <input type="search" name="search" value="{{ $search ?? '' }}" placeholder="Search categories...">
+            </form>
+            <a href="{{ route('admin.categories.create') }}" class="btn btn-warning btn-sm">
+                + Add Category
+            </a>
+        </div>
     </div>
 
     @if(session('success'))
@@ -35,11 +41,11 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($categories as $category)
+            @forelse($categories as $category)
             <tr>
 
 
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $categories->firstItem() + $loop->index }}</td>
                 <td>
                     @if($category->image)
                     <img src="{{ asset('storage/categories/'.$category->image) }}" width="50" height="50"
@@ -75,9 +81,21 @@
                 </td>
 
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                    {{ ($search ?? '') !== '' ? 'No categories match your search.' : 'No categories found.' }}
+                </td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
+
+    @if($categories->total() > 0)
+    <div class="pagination-wrap">
+        {{ $categories->links('vendor.pagination.admin') }}
+    </div>
+    @endif
 
 </div>
 

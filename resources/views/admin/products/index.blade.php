@@ -6,9 +6,15 @@
 <div class="table-card">
     <div class="table-head">
         <h5>Products</h5>
-        <a href="{{ route('admin.products.create') }}" class="btn btn-warning btn-sm">
-            + Add Product
-        </a>
+        <div class="table-actions">
+            <form class="table-search" data-live-search method="GET" action="{{ route('admin.products.index') }}">
+                <i class="bi bi-search"></i>
+                <input type="search" name="search" value="{{ $search ?? '' }}" placeholder="Search products...">
+            </form>
+            <a href="{{ route('admin.products.create') }}" class="btn btn-warning btn-sm">
+                + Add Product
+            </a>
+        </div>
     </div>
 
     @if(session('success'))
@@ -34,9 +40,9 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($products as $p)
+            @forelse($products as $p)
             <tr>
-                <td>{{ $loop->iteration }}</td>
+                <td>{{ $products->firstItem() + $loop->index }}</td>
                 <td>
                     @if($p->image)
                     <img src="{{ Storage::url($p->image) }}" width="80">
@@ -74,9 +80,21 @@
                     </form>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="8" class="text-center text-muted py-4">
+                    {{ ($search ?? '') !== '' ? 'No products match your search.' : 'No products found.' }}
+                </td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
+
+  @if($products->total() > 0)
+  <div class="pagination-wrap">
+      {{ $products->links('vendor.pagination.admin') }}
+  </div>
+  @endif
 </div>
 
 @endsection

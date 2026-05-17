@@ -21,7 +21,7 @@
 
             <div class="hero-actions">
                 <a href="{{route('shop')}}" class="btn-primary">Shop Now</a>
-                <a href="#" class="btn-outline">View Categories</a>
+                <a href="{{ route('categories') }}" class="btn-outline">View Categories</a>
             </div>
 
         </div>

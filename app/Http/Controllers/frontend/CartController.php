@@ -16,6 +16,11 @@ class CartController extends Controller
 
     public function add(Request $request)
     {
+        $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'quantity' => ['required', 'integer', 'min:1'],
+        ]);
+
         $cart = session()->get('cart', []);
 
         $product = Product::findOrFail($request->product_id);
@@ -41,6 +46,11 @@ class CartController extends Controller
 
     public function update(Request $request)
     {
+        $request->validate([
+            'id' => ['required', 'integer'],
+            'quantity' => ['required', 'integer', 'min:1'],
+        ]);
+
         $cart = session()->get('cart', []);
 
         if (isset($cart[$request->id])) {
@@ -53,6 +63,10 @@ class CartController extends Controller
 
     public function remove(Request $request)
     {
+        $request->validate([
+            'id' => ['required', 'integer'],
+        ]);
+
         $cart = session()->get('cart', []);
 
         if (isset($cart[$request->id])) {

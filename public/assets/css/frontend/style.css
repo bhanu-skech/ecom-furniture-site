@@ -510,6 +510,63 @@ a {
   font-size: 18px;
 }
 
+/* ===== SOCIAL LOGIN (AUTH) ===== */
+.auth-social-title {
+  text-align: center;
+  font-size: 13px;
+  color: #9ca3af;
+  margin-bottom: 12px;
+}
+
+.auth-social-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.auth-social-btn {
+  flex: 1;
+  min-width: 130px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-social-btn:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.auth-social-google {
+  background: #fff;
+  color: #1f2937 !important;
+  border: 1px solid #e5e7eb;
+}
+
+.auth-social-google:hover {
+  color: #1f2937 !important;
+  border-color: #ff4d00;
+}
+
+.auth-social-facebook {
+  background: #1877f2;
+}
+
+.auth-social-facebook:hover {
+  background: #166fe5;
+  color: #fff !important;
+}
+
 
 .product-card img {
     height: 220px;
@@ -834,4 +891,35 @@ a.category-circle-item.active{
   background-color: #fff;
   z-index: 999;   /* 🔥 sabke upar */
   display: none;
+}
+
+/* ===== THEME BUTTONS (ORANGE + WHITE) ===== */
+.theme-btn {
+  background: linear-gradient(135deg, #ff7a18, #ff4d00);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.theme-btn:hover {
+  background: linear-gradient(135deg, #ff8f3a, #ff5d12);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(255, 77, 0, 0.22);
+}
+
+.theme-btn-outline {
+  background: #fff;
+  color: #ff4d00;
+  border: 1px solid #ff4d00;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.theme-btn-outline:hover {
+  background: #ff4d00;
+  color: #fff;
 }

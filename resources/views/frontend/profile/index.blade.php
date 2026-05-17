@@ -62,6 +62,9 @@
                         <button class="btn btn-outline-dark mt-3" disabled>
                             Edit Profile (Coming Soon)
                         </button>
+                        <a href="{{ route('customer.orders.index') }}" class="btn btn-dark mt-3">
+                            View My Orders
+                        </a>
 
                     </form>
 

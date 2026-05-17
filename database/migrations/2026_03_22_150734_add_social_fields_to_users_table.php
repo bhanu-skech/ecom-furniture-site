@@ -9,13 +9,11 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up()
+    public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->foreignId('role_id')->nullable()
-                ->after('password')
-                ->constrained('roles')
-                ->cascadeOnDelete();
+            $table->string('provider')->nullable();
+            $table->string('provider_id')->nullable();
         });
     }
 

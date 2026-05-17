@@ -44,6 +44,21 @@
                 </a>
             </li>
 
+            <li class="{{ request()->routeIs('admin.contact-messages.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.contact-messages.index') }}">
+                    <span class="icon-box">
+                        <svg class="sidebar-svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 6h16v12H4V6Z" />
+                            <path d="m4 7 8 6 8-6" />
+                        </svg>
+                    </span>
+                    <span class="menu-text">Messages</span>
+                    @if(($unreadContactCount ?? 0) > 0)
+                    <span class="badge bg-danger ms-1">{{ $unreadContactCount }}</span>
+                    @endif
+                </a>
+            </li>
+
             {{-- Products & Categories (ADMIN + SUBADMIN) --}}
             @if(auth()->user()->hasAnyRole(['admin','sub_admin']))
             <li class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}">

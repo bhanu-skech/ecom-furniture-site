@@ -18,6 +18,10 @@
 
     <!-- TABLE -->
     <div class="orders-card">
+        @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
         <table class="table orders-table" id="ordersTable">
             <thead>
                 <tr>
@@ -30,46 +34,28 @@
                 </tr>
             </thead>
             <tbody>
+                @forelse($orders as $order)
                 <tr>
-                    <td>#ORD-1021</td>
-                    <td>Rahul Kumar</td>
-                    <td><span class="status delivered">Delivered</span></td>
-                    <td>₹12,500</td>
-                    <td>12 Aug 2026</td>
+                    <td>{{ $order->order_number }}</td>
+                    <td>{{ $order->customer_name }}</td>
+                    <td><span class="status {{ strtolower($order->status) }}">{{ ucfirst($order->status) }}</span></td>
+                    <td>₹{{ number_format($order->total_amount, 2) }}</td>
+                    <td>{{ $order->created_at->format('d M Y') }}</td>
                     <td>
-                        <a href="{{ route('admin.orders.show',1021) }}" class="view-btn">View</a>
+                        <a href="{{ route('admin.orders.show', $order) }}" class="view-btn">View</a>
                     </td>
                 </tr>
-
+                @empty
                 <tr>
-                    <td>#ORD-1022</td>
-                    <td>Ankit Verma</td>
-                    <td><span class="status pending">Pending</span></td>
-                    <td>₹8,900</td>
-                    <td>13 Aug 2026</td>
-                    <td>
-                        <a href="{{ route('admin.orders.show',1022) }}" class="view-btn">View</a>
-                    </td>
+                    <td colspan="6" class="text-center text-muted py-4">No orders found.</td>
                 </tr>
-
-                <tr>
-                    <td>#ORD-1023</td>
-                    <td>Neha Singh</td>
-                    <td><span class="status cancelled">Cancelled</span></td>
-                    <td>₹5,200</td>
-                    <td>14 Aug 2026</td>
-                    <td>
-                        <a href="{{ route('admin.orders.show',1023) }}" class="view-btn">View</a>
-                    </td>
-                </tr>
+                @endforelse
             </tbody>
         </table>
 
         <!-- PAGINATION -->
         <div class="pagination-wrap">
-            <button class="page-btn active">1</button>
-            <button class="page-btn">2</button>
-            <button class="page-btn">3</button>
+            {{ $orders->links('vendor.pagination.admin') }}
         </div>
     </div>
 

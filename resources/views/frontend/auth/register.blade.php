@@ -60,6 +60,18 @@
                 Send OTP
             </button>
 
+            <div class="auth-social mt-4">
+                <p class="auth-social-title">Or sign up with</p>
+                <div class="auth-social-btns">
+                    <a href="{{ route('social.redirect', ['provider' => 'google']) }}" class="auth-social-btn auth-social-google">
+                        <i class="bi bi-google"></i> Google
+                    </a>
+                    <a href="{{ route('social.redirect', ['provider' => 'facebook']) }}" class="auth-social-btn auth-social-facebook">
+                        <i class="bi bi-facebook"></i> Facebook
+                    </a>
+                </div>
+            </div>
+
             <!-- OTP BOX -->
             <div class="auth-field" id="otpBox" style="display:none;">
                 <label>Enter OTP</label>

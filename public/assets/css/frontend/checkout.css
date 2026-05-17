@@ -1,0 +1,22 @@
+.checkout-page .checkout-map {
+  height: 320px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  z-index: 1;
+}
+
+.checkout-page .leaflet-container {
+  font-family: inherit;
+  border-radius: 12px;
+}
+
+.checkout-page #useMyLocation {
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .checkout-page .checkout-map {
+    height: 260px;
+  }
+}

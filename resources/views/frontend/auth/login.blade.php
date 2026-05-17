@@ -53,10 +53,22 @@
 
 
             <div class="auth-extra">
-                <a href="#">Forgot Password?</a>
+                <a href="{{ route('contact') }}?subject=Password%20help">Need help?</a>
             </div>
 
             <button type="submit" class="auth-btn">Login</button>
+
+            <div class="auth-social mt-4">
+                <p class="auth-social-title">Or continue with</p>
+                <div class="auth-social-btns">
+                    <a href="{{ route('social.redirect', ['provider' => 'google']) }}" class="auth-social-btn auth-social-google">
+                        <i class="bi bi-google"></i> Google
+                    </a>
+                    <a href="{{ route('social.redirect', ['provider' => 'facebook']) }}" class="auth-social-btn auth-social-facebook">
+                        <i class="bi bi-facebook"></i> Facebook
+                    </a>
+                </div>
+            </div>
 
             <p class="auth-switch">
                 Not a member? |

@@ -6,7 +6,12 @@
 
     <h3 class="mb-4">Shopping Cart</h3>
 
+    @if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+
     @if($cart)
+    <div id="cartContent">
 
     <table class="table align-middle">
 
@@ -28,7 +33,7 @@
 
             @php $total=$item['price']*$item['quantity']; $grand+=$total; @endphp
 
-            <tr data-id="{{$id}}">
+            <tr data-id="{{$id}}" data-price="{{$item['price']}}">
 
                 <td>
                     <img src="{{asset('storage/'.$item['image'])}}" width="60">
@@ -38,7 +43,7 @@
                 <td>₹{{$item['price']}}</td>
 
                 <td>
-                    <input type="number" value="{{$item['quantity']}}" class="form-control qtyInput">
+                    <input type="number" value="{{$item['quantity']}}" min="1" class="form-control qtyInput">
                 </td>
 
                 <td class="itemTotal">₹{{$total}}</td>
@@ -62,13 +67,19 @@
             Grand Total :
             ₹<span id="grandTotal">{{$grand}}</span>
         </h4>
+        @auth('customer')
+        <a href="{{ route('checkout.index') }}" class="btn theme-btn mt-2">Proceed to Checkout</a>
+        @else
+        <a href="{{ route('login') }}" class="btn theme-btn mt-2">Login to Checkout</a>
+        @endauth
+    </div>
     </div>
 
     @else
-    <p>Cart empty</p>
+    <p id="emptyCartMessage">Cart empty</p>
     @endif
 
 </div>
-<script src="{{asset('js/cart.js')}}"></script>
+<script src="{{ asset('assets/js/frontend/cart.js') }}"></script>
 
 @endsection

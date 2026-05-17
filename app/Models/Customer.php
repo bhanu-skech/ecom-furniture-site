@@ -13,6 +13,9 @@ class Customer extends Authenticatable
         'email',
         'phone',
         'password',
+        'provider',
+        'provider_id',
+        'avatar',
         'otp',
         'otp_expires_at',
         'is_verified',
@@ -24,4 +27,9 @@ class Customer extends Authenticatable
         'remember_token',
         'otp',
     ];
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }
