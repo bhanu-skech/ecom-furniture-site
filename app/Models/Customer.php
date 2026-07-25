@@ -28,6 +28,15 @@ class Customer extends Authenticatable
         'otp',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'otp_expires_at' => 'datetime',
+            'is_verified' => 'boolean',
+            'is_active' => 'boolean',
+        ];
+    }
+
     public function orders()
     {
         return $this->hasMany(Order::class);

@@ -6,81 +6,75 @@ use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Auth;
-
+use Throwable;
 
 class CustomerAuthController extends Controller
 {
-    /* ================= REGISTER ================= */
     public function register(Request $request)
     {
         $request->validate([
-            'name' => 'required',
-            'login' => 'required',
-            'password' => 'required|min:6',
+            'name' => ['required', 'string', 'max:120'],
+            'login' => ['required', 'email', 'max:120', 'unique:customers,email'],
+            'password' => ['required', 'string', 'min:6'],
+        ], [
+            'login.email' => 'Please use an email address for registration. Phone OTP is not enabled yet.',
+            'login.unique' => 'An account already exists with this email address.',
         ]);
 
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
 
-        $data = [
+        try {
+            Mail::raw("Your OTP is {$otp}", function ($message) use ($request) {
+                $message->to($request->login)->subject('OTP Verification');
+            });
+        } catch (Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to send OTP right now. Please try again later.',
+            ], 500);
+        }
+
+        Customer::create([
             'name' => $request->name,
+            'email' => $request->login,
             'password' => bcrypt($request->password),
             'otp' => $otp,
             'otp_expires_at' => now()->addMinutes(5),
             'is_verified' => false,
-        ];
+            'is_active' => true,
+        ]);
 
-        if (filter_var($request->login, FILTER_VALIDATE_EMAIL)) {
-            $data['email'] = $request->login;
-
-            Mail::raw("Your OTP is $otp", function ($m) use ($request) {
-                $m->to($request->login)->subject('OTP Verification');
-            });
-        } else {
-            $data['phone'] = $request->login;
-        }
-
-        Customer::create($data);
-
-        // ✅ IMPORTANT: JSON response
         return response()->json([
             'success' => true,
-            'message' => 'OTP sent successfully'
+            'message' => 'OTP sent successfully.',
         ]);
     }
 
-
-
-    /* ================= LOGIN (SEND OTP) ================= */
     public function login(Request $request)
     {
         $request->validate([
-            'login' => 'required',
-            'password' => 'required',
+            'login' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
-        $login = $request->login;
-
-        $customer = Customer::where('email', $login)
-            ->orWhere('phone', $login)
+        $customer = Customer::where('email', $request->login)
+            ->orWhere('phone', $request->login)
             ->first();
 
         if (!$customer) {
-            return back()->withErrors([
-                'login' => 'Account not found'
-            ]);
+            return back()->withErrors(['login' => 'Account not found']);
+        }
+
+        if (!$customer->is_active) {
+            return back()->withErrors(['login' => 'Your account is disabled. Contact support.']);
         }
 
         if (!$customer->is_verified) {
-            return back()->withErrors([
-                'login' => 'Please verify your account first'
-            ]);
+            return back()->withErrors(['login' => 'Please verify your account first']);
         }
 
-        if (!Hash::check($request->password, $customer->password)) {
-            return back()->withErrors([
-                'password' => 'Invalid password'
-            ]);
+        if (!$customer->password || !Hash::check($request->password, $customer->password)) {
+            return back()->withErrors(['password' => 'Invalid password']);
         }
 
         auth('customer')->login($customer);
@@ -89,22 +83,24 @@ class CustomerAuthController extends Controller
         return redirect()->route('home');
     }
 
-
-    /* ================= VERIFY OTP ================= */
     public function verifyOtp(Request $request)
     {
-        $customer = \App\Models\Customer::where('email', $request->login)
-            ->orWhere('phone', $request->login)
-            ->first();
+        $request->validate([
+            'login' => ['required', 'email'],
+            'otp' => ['required', 'digits:6'],
+        ]);
+
+        $customer = Customer::where('email', $request->login)->first();
 
         if (
             !$customer ||
             $customer->otp !== $request->otp ||
+            !$customer->otp_expires_at ||
             now()->gt($customer->otp_expires_at)
         ) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invalid or expired OTP'
+                'message' => 'Invalid or expired OTP',
             ]);
         }
 
@@ -115,10 +111,9 @@ class CustomerAuthController extends Controller
         ]);
 
         auth('customer')->login($customer);
+        $request->session()->regenerate();
 
-        return response()->json([
-            'success' => true
-        ]);
+        return response()->json(['success' => true]);
     }
 
     public function logout(Request $request)

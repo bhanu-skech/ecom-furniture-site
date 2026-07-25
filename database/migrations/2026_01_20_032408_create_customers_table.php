@@ -7,29 +7,48 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('customers', function (Blueprint $table) {
-            $table->id();
+        if (!Schema::hasTable('customers')) {
+            Schema::create('customers', function (Blueprint $table) {
+                $table->id();
+                $table->string('name');
+                $table->string('email')->nullable()->unique();
+                $table->string('phone', 15)->nullable()->unique();
+                $table->string('password')->nullable();
+                $table->string('otp', 10)->nullable();
+                $table->timestamp('otp_expires_at')->nullable();
+                $table->boolean('is_verified')->default(false);
+                $table->boolean('is_active')->default(true);
+                $table->rememberToken();
+                $table->timestamps();
+            });
 
-            // BASIC INFO
-            $table->string('name');
+            return;
+        }
 
-            // LOGIN (email OR phone)
-            $table->string('email')->nullable()->unique();
-            $table->string('phone', 15)->nullable()->unique();
+        Schema::table('customers', function (Blueprint $table) {
+            if (!Schema::hasColumn('customers', 'password')) {
+                $table->string('password')->nullable()->after('phone');
+            }
 
-            // AUTH
-            $table->string('password')->nullable();
+            if (!Schema::hasColumn('customers', 'otp')) {
+                $table->string('otp', 10)->nullable()->after('password');
+            }
 
-            // OTP VERIFICATION
-            $table->string('otp', 10)->nullable();
-            $table->timestamp('otp_expires_at')->nullable();
-            $table->boolean('is_verified')->default(false);
+            if (!Schema::hasColumn('customers', 'otp_expires_at')) {
+                $table->timestamp('otp_expires_at')->nullable()->after('otp');
+            }
 
-            // STATUS
-            $table->boolean('is_active')->default(true);
+            if (!Schema::hasColumn('customers', 'is_verified')) {
+                $table->boolean('is_verified')->default(false)->after('otp_expires_at');
+            }
 
-            $table->rememberToken();
-            $table->timestamps();
+            if (!Schema::hasColumn('customers', 'is_active')) {
+                $table->boolean('is_active')->default(true)->after('is_verified');
+            }
+
+            if (!Schema::hasColumn('customers', 'remember_token')) {
+                $table->rememberToken();
+            }
         });
     }
 

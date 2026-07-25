@@ -1,20 +1,20 @@
 @extends('admin.layouts.admin')
 
-@section('title','Categories')
+@section('title','Subcategories')
 
 @section('content')
 
 <div class="table-card">
 
     <div class="table-head">
-        <h5>Categories</h5>
+        <h5>Subcategories</h5>
         <div class="table-actions">
             <form class="table-search" data-live-search method="GET" action="{{ route('admin.categories.index') }}">
                 <i class="bi bi-search"></i>
-                <input type="search" name="search" value="{{ $search ?? '' }}" placeholder="Search categories...">
+                <input type="search" name="search" value="{{ $search ?? '' }}" placeholder="Search subcategories...">
             </form>
             <a href="{{ route('admin.categories.create') }}" class="btn btn-warning btn-sm">
-                + Add Category
+                + Add Subcategory
             </a>
         </div>
     </div>
@@ -34,7 +34,8 @@
             <tr>
                 <th>#</th>
                 <th>Image</th>
-                <th>Name</th>
+                <th>Subcategory</th>
+                <th>Main Categories</th>
                 <th>Slug</th>
                 <th>Status</th>
                 <th width="120">Action</th>
@@ -53,6 +54,15 @@
                     @endif
                 </td>
                 <td>{{ $category->name }}</td>
+                <td>
+                    <div class="admin-chip-wrap">
+                        @forelse($category->mainCategories as $mainCategory)
+                            <span class="admin-mini-chip">{{ $mainCategory->name }}</span>
+                        @empty
+                            <span class="text-muted">Not assigned</span>
+                        @endforelse
+                    </div>
+                </td>
                 <td>{{ $category->slug }}</td>
                 <td>
                     <span class="status {{ $category->status ? 'delivered' : 'cancelled' }}">
@@ -73,7 +83,7 @@
                         @method('DELETE')
 
                         <button type="submit" class="action-icon delete" title="Delete"
-                            onclick="return confirm('Delete this category?')">
+                            onclick="return confirm('Delete this subcategory?')">
                             <i class="bi bi-trash"></i>
                         </button>
                     </form>
@@ -83,8 +93,8 @@
             </tr>
             @empty
             <tr>
-                <td colspan="6" class="text-center text-muted py-4">
-                    {{ ($search ?? '') !== '' ? 'No categories match your search.' : 'No categories found.' }}
+                <td colspan="7" class="text-center text-muted py-4">
+                    {{ ($search ?? '') !== '' ? 'No subcategories match your search.' : 'No subcategories found.' }}
                 </td>
             </tr>
             @endforelse

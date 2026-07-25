@@ -4,102 +4,121 @@
 
 @section('content')
 
-<div class="order-head mb-3">
-    <div>
-        <h4>{{ $product->name }}</h4>
-        <p>Product details & information</p>
+<div class="product-detail-page">
+    <div class="order-head mb-3">
+        <div>
+            <h4>{{ $product->name }}</h4>
+            <p>Product details, stock and gallery images</p>
+        </div>
+
+        <div class="product-detail-actions">
+            <a href="{{ route('admin.products.edit',$product) }}" class="btn btn-warning btn-sm">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+
+            <a href="{{ route('admin.products.index') }}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
     </div>
 
-    <div>
-        <a href="{{ route('admin.products.edit',$product) }}" class="btn btn-warning btn-sm">
-            <i class="bi bi-pencil"></i> Edit
-        </a>
+    <div class="product-detail-layout">
+        <div class="product-media-card">
+            <div class="product-media-top">
+                <span class="status {{ $product->status ? 'delivered' : 'cancelled' }}">
+                    {{ $product->status ? 'Active' : 'Inactive' }}
+                </span>
+            </div>
 
-        <a href="{{ route('admin.products.index') }}" class="btn btn-secondary btn-sm">
-            Back
-        </a>
-    </div>
-</div>
-
-<div class="row g-3">
-
-    {{-- PRODUCT IMAGE --}}
-    <div class="col-md-4">
-        <div class="info-card text-center">
             @if($product->image)
-            <img src="{{ Storage::url($product->image) }}"
-                style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;">
+            <img src="{{ Storage::url($product->image) }}" alt="{{ $product->name }}" class="product-detail-image">
             @else
-            <div class="logo-placeholder mx-auto">
+            <div class="product-detail-placeholder">
                 <i class="bi bi-image"></i>
             </div>
             @endif
         </div>
-    </div>
 
-    {{-- PRODUCT INFO --}}
-    <div class="col-md-8">
-        <div class="info-card">
-            <h6>Product Information</h6>
+        <div class="product-info-card">
+            <div class="product-info-head">
+                <div>
+                    <span class="product-kicker">Product Information</span>
+                    <h5>{{ $product->name }}</h5>
+                </div>
+                <div class="product-price-pill">
+                    &#8377;{{ number_format($product->price) }}
+                </div>
+            </div>
 
-            <ul class="list-unstyled mt-3">
-                <li class="mb-2">
-                    <strong>Category:</strong>
-                    {{ $product->category->name ?? '-' }}
-                </li>
+            <div class="product-stats-grid">
+                <div class="product-stat">
+                    <span class="product-stat-icon orange"><i class="bi bi-grid"></i></span>
+                    <div>
+                        <small>Category</small>
+                        <strong>{{ $product->category->name ?? '-' }}</strong>
+                    </div>
+                </div>
 
-                <li class="mb-2">
-                    <strong>Price:</strong>
-                    ₹ {{ number_format($product->price) }}
-                </li>
+                <div class="product-stat">
+                    <span class="product-stat-icon green"><i class="bi bi-box-seam"></i></span>
+                    <div>
+                        <small>Stock</small>
+                        <strong>{{ $product->quantity }} pcs</strong>
+                    </div>
+                </div>
 
-                <li class="mb-2">
-                    <strong>Quantity:</strong>
-                    {{ $product->quantity }}
-                </li>
+                <div class="product-stat">
+                    <span class="product-stat-icon blue"><i class="bi bi-images"></i></span>
+                    <div>
+                        <small>Gallery</small>
+                        <strong>{{ $product->images->count() }} images</strong>
+                    </div>
+                </div>
+            </div>
 
-                <li class="mb-2">
-                    <strong>Status:</strong>
-                    @if($product->status)
-                    <span class="status delivered">Active</span>
-                    @else
-                    <span class="status cancelled">Inactive</span>
-                    @endif
-                </li>
+            <div class="product-meta-list">
+                <div>
+                    <span>Created At</span>
+                    <strong>{{ $product->created_at->format('d M Y') }}</strong>
+                </div>
 
-                <li class="mb-2">
-                    <strong>Created At:</strong>
-                    {{ $product->created_at->format('d M Y') }}
-                </li>
+                <div>
+                    <span>Last Updated</span>
+                    <strong>{{ $product->updated_at->format('d M Y') }}</strong>
+                </div>
 
-                <li>
-                    <strong>Last Updated:</strong>
-                    {{ $product->updated_at->format('d M Y') }}
-                </li>
-            </ul>
+                <div>
+                    <span>Product ID</span>
+                    <strong>#{{ $product->id }}</strong>
+                </div>
+            </div>
         </div>
     </div>
-    <div class="row g-2 mt-2">
+
+    <div class="product-gallery-card mt-3">
+        <div class="product-gallery-head">
+            <div>
+                <h6>Gallery Images</h6>
+                <p>Same product images used on frontend product page</p>
+            </div>
+            <span>{{ $product->images->count() }} Photos</span>
+        </div>
 
         @if($product->images && $product->images->count())
-
-        @foreach($product->images as $img)
-        <div class="col-3">
-            <img src="{{ Storage::url($img->image) }}" class="img-fluid rounded"
-                style="height:250px; object-fit:cover;">
+        <div class="admin-product-gallery">
+            @foreach($product->images as $img)
+            <a href="{{ Storage::url($img->image) }}" target="_blank" class="admin-product-gallery-item">
+                <img src="{{ Storage::url($img->image) }}" alt="{{ $product->name }} gallery image {{ $loop->iteration }}">
+            </a>
+            @endforeach
         </div>
-        @endforeach
-
         @else
-        <div class="col-12">
-            <p class="text-muted">No gallery images</p>
+        <div class="product-empty-gallery">
+            <i class="bi bi-images"></i>
+            <span>No gallery images added yet</span>
         </div>
         @endif
-
     </div>
-
-
-
 </div>
 
 @endsection

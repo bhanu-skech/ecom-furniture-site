@@ -4,68 +4,95 @@
 
 @section('content')
 
-<div class="admin-content">
+<div class="admin-form-page">
+    <div class="order-head mb-3">
+        <div>
+            <h4>Add User</h4>
+            <p>Create a new admin team member and assign role access</p>
+        </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="mb-0 text-success">Add New User</h4>
-        <a href="{{ route('admin.users.index') }}" class="btn btn-light btn-sm">
-            ← Back
-        </a>
+        <div class="product-detail-actions">
+            <a href="{{ route('admin.users.index') }}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
     </div>
 
-    <div class="card settings-card">
-        <div class="card-body">
+    <form method="POST" action="{{ route('admin.users.store') }}">
+        @csrf
 
-            <form method="POST" action="{{ route('admin.users.store') }}">
-                @csrf
+        <div class="admin-form-layout">
+            <div class="admin-form-card">
+                <div class="admin-form-card-head">
+                    <span class="admin-form-icon"><i class="bi bi-person-plus"></i></span>
+                    <div>
+                        <h6>User Details</h6>
+                        <p>Login credentials and role permissions</p>
+                    </div>
+                </div>
 
-                <div class="row g-3">
-
-                    {{-- NAME --}}
-                    <div class="col-md-12">
-                        <label class="form-label">Full Name</label>
-                        <input type="text" name="name" class="form-control" placeholder="Enter full name" required>
+                <div class="admin-form-grid">
+                    <div class="admin-form-field full">
+                        <label>Full Name</label>
+                        <input type="text" name="name" value="{{ old('name') }}" class="form-control" placeholder="Enter full name" required>
                     </div>
 
-                    {{-- EMAIL --}}
-                    <div class="col-md-12">
-                        <label class="form-label">Email Address</label>
-                        <input type="email" name="email" class="form-control" placeholder="user@email.com" required>
+                    <div class="admin-form-field full">
+                        <label>Email Address</label>
+                        <input type="email" name="email" value="{{ old('email') }}" class="form-control" placeholder="user@email.com" required>
                     </div>
 
-                    {{-- PASSWORD --}}
-                    <div class="col-md-12">
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" placeholder="Minimum 6 characters"
-                            required>
+                    <div class="admin-form-field">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Minimum 6 characters" required>
                     </div>
 
-                    {{-- ROLE --}}
-                    <div class="col-md-12">
-                        <label class="form-label">Role</label>
-                        <select name="role_id" class="form-control" required>
+                    <div class="admin-form-field">
+                        <label>Role</label>
+                        <select name="role_id" class="form-select" required>
                             <option value="">Select role</option>
                             @foreach($roles as $role)
-                            <option value="{{ $role->id }}">
+                            <option value="{{ $role->id }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
                                 {{ ucfirst(str_replace('_',' ', $role->name)) }}
                             </option>
                             @endforeach
                         </select>
                     </div>
+                </div>
+            </div>
 
+            <div class="admin-preview-card">
+                <div class="admin-form-card-head">
+                    <span class="admin-form-icon"><i class="bi bi-shield-check"></i></span>
+                    <div>
+                        <h6>Access Profile</h6>
+                        <p>Role controls what this user can manage</p>
+                    </div>
                 </div>
 
-                <div class="mt-4 text-end">
-                    <button class="btn btn-primary px-4">
-                        Create User
-                    </button>
+                <div class="role-preview-card">
+                    <div class="role-preview-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <strong>New Team Member</strong>
+                    <span>Assign the correct role before saving</span>
                 </div>
 
-            </form>
-
+                <p class="admin-form-note">
+                    Use admin access only for trusted users who can manage products, categories, users or settings.
+                </p>
+            </div>
         </div>
-    </div>
 
+        <div class="admin-form-actions">
+            <button class="btn-admin-primary" type="submit">
+                <i class="bi bi-check2-circle"></i> Create User
+            </button>
+            <a href="{{ route('admin.users.index') }}" class="btn-admin-back">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </form>
 </div>
 
 @endsection

@@ -14,8 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let grand = 0;
         cartBody.querySelectorAll("tr").forEach((row) => {
             const price = parseFloat(row.dataset.price || "0");
-            const qtyInput = row.querySelector(".qtyInput");
-            const qty = parseInt(qtyInput?.value || "0", 10);
+            const qty = parseInt(row.querySelector(".qtyInput")?.value || "0", 10);
             grand += price * qty;
         });
 
@@ -26,25 +25,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const updateHeaderCartCount = () => {
         const countEl = document.querySelector(".cart-count");
-        if (!countEl) {
-            return;
-        }
+        if (!countEl) return;
 
         let count = 0;
         cartBody.querySelectorAll("tr").forEach((row) => {
-            const qty = parseInt(row.querySelector(".qtyInput")?.value || "0", 10);
-            count += qty;
+            count += parseInt(row.querySelector(".qtyInput")?.value || "0", 10);
         });
         countEl.textContent = count;
     };
 
     const renderEmptyStateIfNeeded = () => {
-        if (cartBody.querySelectorAll("tr").length > 0) {
-            return;
-        }
+        if (cartBody.querySelectorAll("tr").length > 0) return;
 
         if (cartContent) {
-            cartContent.innerHTML = '<p class="mb-0">Cart empty</p>';
+            cartContent.innerHTML = `
+                <div class="cart-empty-state">
+                    <i class="bi bi-cart3"></i>
+                    <h5>Your cart is empty</h5>
+                    <p>Add a few products you like and they will appear here.</p>
+                    <a href="/shop" class="btn theme-btn">Browse Products</a>
+                </div>
+            `;
         }
         updateHeaderCartCount();
     };
@@ -64,13 +65,31 @@ document.addEventListener("DOMContentLoaded", () => {
                     "X-CSRF-TOKEN": token
                 },
                 body: JSON.stringify({ id, quantity: qty })
-            }).then(() => {
+            })
+            .then(async (response) => {
+                const data = await response.json();
+                if (!response.ok || !data.success) throw data;
+                return data;
+            })
+            .then(() => {
                 const itemTotalEl = row.querySelector(".itemTotal");
                 if (itemTotalEl) {
                     itemTotalEl.textContent = formatPrice(price * qty);
                 }
                 updateGrandTotal();
                 updateHeaderCartCount();
+            })
+            .catch((error) => {
+                if (error.available) {
+                    this.value = Math.max(1, parseInt(error.available, 10));
+                }
+                const itemTotalEl = row.querySelector(".itemTotal");
+                if (itemTotalEl) {
+                    itemTotalEl.textContent = formatPrice(price * parseInt(this.value || "1", 10));
+                }
+                updateGrandTotal();
+                updateHeaderCartCount();
+                window.showSiteToast?.(error.message || "Unable to update quantity.", "error");
             });
         });
     });
@@ -87,7 +106,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     "X-CSRF-TOKEN": token
                 },
                 body: JSON.stringify({ id })
-            }).then(() => {
+            })
+            .then((response) => response.json())
+            .then(() => {
                 row?.remove();
                 updateGrandTotal();
                 updateHeaderCartCount();

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Frontend;
+namespace App\Http\Controllers\frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
@@ -23,16 +23,25 @@ class CartController extends Controller
 
         $cart = session()->get('cart', []);
 
-        $product = Product::findOrFail($request->product_id);
+        $product = Product::where('status', 1)->findOrFail($request->product_id);
+        $requestedQty = (int) $request->quantity;
+        $existingQty = (int) ($cart[$product->id]['quantity'] ?? 0);
+
+        if ($product->quantity < ($existingQty + $requestedQty)) {
+            return response()->json([
+                'success' => false,
+                'message' => "Only {$product->quantity} units are available for {$product->name}.",
+            ], 422);
+        }
 
         if (isset($cart[$product->id])) {
-            $cart[$product->id]['quantity'] += $request->quantity;
+            $cart[$product->id]['quantity'] += $requestedQty;
         } else {
             $cart[$product->id] = [
                 "name" => $product->name,
                 "price" => $product->price,
                 "image" => $product->image,
-                "quantity" => $request->quantity
+                "quantity" => $requestedQty
             ];
         }
 
@@ -40,7 +49,7 @@ class CartController extends Controller
 
         return response()->json([
             'success' => true,
-            'count' => count($cart)
+            'count' => collect($cart)->sum('quantity')
         ]);
     }
 
@@ -54,11 +63,33 @@ class CartController extends Controller
         $cart = session()->get('cart', []);
 
         if (isset($cart[$request->id])) {
-            $cart[$request->id]['quantity'] = $request->quantity;
+            $product = Product::where('status', 1)->find($request->id);
+            if (!$product) {
+                unset($cart[$request->id]);
+                session()->put('cart', $cart);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This product is no longer available.',
+                ], 422);
+            }
+
+            if ($product->quantity < (int) $request->quantity) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Only {$product->quantity} units are available for {$product->name}.",
+                    'available' => $product->quantity,
+                ], 422);
+            }
+
+            $cart[$request->id]['quantity'] = (int) $request->quantity;
             session()->put('cart', $cart);
         }
 
-        return response()->json(['success' => true]);
+        return response()->json([
+            'success' => true,
+            'count' => collect($cart)->sum('quantity'),
+        ]);
     }
 
     public function remove(Request $request)
@@ -74,6 +105,9 @@ class CartController extends Controller
             session()->put('cart', $cart);
         }
 
-        return response()->json(['success' => true]);
+        return response()->json([
+            'success' => true,
+            'count' => collect($cart)->sum('quantity'),
+        ]);
     }
 }

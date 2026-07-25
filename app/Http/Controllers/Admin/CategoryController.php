@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\FurnitureCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,7 +15,8 @@ class CategoryController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
 
-        $categories = Category::when($search !== '', function ($query) use ($search) {
+        $categories = Category::with('mainCategories')
+            ->when($search !== '', function ($query) use ($search) {
             $query->where('name', 'like', "%{$search}%")
                 ->orWhere('slug', 'like', "%{$search}%");
         })
@@ -27,7 +29,9 @@ class CategoryController extends Controller
 
     public function create()
     {
-        return view('admin.categories.create');
+        $mainCategories = FurnitureCategory::where('status', 1)->orderBy('name')->get();
+
+        return view('admin.categories.create', compact('mainCategories'));
     }
 
     public function store(Request $request)
@@ -35,6 +39,8 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'main_category_ids' => 'nullable|array',
+            'main_category_ids.*' => 'exists:furniture_categories,id',
         ]);
 
         $data = $request->only('name', 'status');
@@ -47,16 +53,20 @@ class CategoryController extends Controller
             $data['image'] = $imageName;
         }
 
-        Category::create($data);
+        $category = Category::create($data);
+        $category->mainCategories()->sync($request->input('main_category_ids', []));
 
         return redirect()->route('admin.categories.index')
-            ->with('success', 'Category created successfully');
+            ->with('success', 'Subcategory created successfully');
     }
 
 
     public function edit(Category $category)
     {
-        return view('admin.categories.edit', compact('category'));
+        $mainCategories = FurnitureCategory::where('status', 1)->orderBy('name')->get();
+        $category->load('mainCategories');
+
+        return view('admin.categories.edit', compact('category', 'mainCategories'));
     }
 
     public function update(Request $request, Category $category)
@@ -64,6 +74,8 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'main_category_ids' => 'nullable|array',
+            'main_category_ids.*' => 'exists:furniture_categories,id',
         ]);
 
         $data = [
@@ -88,9 +100,10 @@ class CategoryController extends Controller
         }
 
         $category->update($data);
+        $category->mainCategories()->sync($request->input('main_category_ids', []));
 
         return redirect()->route('admin.categories.index')
-            ->with('success', 'Category updated successfully');
+            ->with('success', 'Subcategory updated successfully');
     }
 
     public function destroy(Category $category)
@@ -98,6 +111,6 @@ class CategoryController extends Controller
         $category->delete();
 
         return redirect()->route('admin.categories.index')
-            ->with('success', 'Category deleted successfully');
+            ->with('success', 'Subcategory deleted successfully');
     }
 }

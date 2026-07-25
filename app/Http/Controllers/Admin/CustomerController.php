@@ -9,13 +9,14 @@ class CustomerController extends Controller
 {
     public function index()
     {
-        $customers = Customer::latest()->get();
+        $customers = Customer::query()->latest()->get();
+
         return view('admin.customers.index', compact('customers'));
     }
 
-    public function destroy(Customer $customer)
+    public function destroy($id)
     {
-        $customer->delete();
+        Customer::destroy($id);
 
         return back()->with('success', 'Customer deleted successfully');
     }

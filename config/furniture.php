@@ -11,6 +11,6 @@ return [
     'map_lat' => 30.8500,
     'map_lng' => 77.3000,
     'whatsapp' => 'https://wa.me/919459030305',
-    'hours' => 'Mon – Sat: 9:00 AM – 8:00 PM | Sun: 10:00 AM – 6:00 PM',
+    'hours' => 'Mon - Sat: 9:00 AM - 8:00 PM | Sun: 10:00 AM - 6:00 PM',
     'established' => '2010',
 ];

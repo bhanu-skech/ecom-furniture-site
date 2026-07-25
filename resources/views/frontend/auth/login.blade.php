@@ -13,8 +13,8 @@
         </div>
 
 
-        <h2>Welcome Back</h2>
-        <p class="auth-sub">Login to your account</p>
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Sign in to continue shopping with S.Kumar Furniture.</p>
 
         @if ($errors->any())
         <div class="alert alert-danger">

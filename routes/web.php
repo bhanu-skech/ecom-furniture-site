@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FurnitureCategoryController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
@@ -91,9 +92,15 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->middleware('auth:w
         Route::middleware('role:admin,sub_admin,staff')->group(function () {
             Route::get('/orders', [OrderController::class, 'index'])
                 ->name('orders.index');
+            Route::get('/orders/offline/create', [OrderController::class, 'createOffline'])
+                ->name('orders.offline.create');
+            Route::post('/orders/offline', [OrderController::class, 'storeOffline'])
+                ->name('orders.offline.store');
 
             Route::get('/orders/{order}', [OrderController::class, 'show'])
                 ->name('orders.show');
+            Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])
+                ->name('orders.invoice');
             Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
                 ->name('orders.update-status');
 
@@ -109,11 +116,14 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->middleware('auth:w
 
 
         Route::middleware('role:admin,sub_admin')->group(function () {
+            Route::delete('/products/image/{image}', [ProductController::class, 'destroyImage'])
+                ->name('products.image.destroy');
             Route::resource('products', ProductController::class);
             Route::get('/products/{product}', [ProductController::class, 'show'])
                 ->name('products.show');
 
-            Route::resource('categories', CategoryController::class);
+            Route::resource('categories', CategoryController::class)->except(['show']);
+            Route::resource('furniture-categories', FurnitureCategoryController::class)->except(['show']);
 
             Route::get('/customers', [CustomerController::class, 'index'])
                 ->name('customers.index');
@@ -126,7 +136,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->middleware('auth:w
         });
 
         Route::middleware('role:admin')->group(function () {
-            Route::resource('users', UserController::class);
+            Route::resource('users', UserController::class)->except(['show']);
 
             Route::get('/settings', [SettingController::class, 'index'])
                 ->name('settings');

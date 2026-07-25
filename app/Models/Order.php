@@ -8,6 +8,9 @@ class Order extends Model
 {
     protected $fillable = [
         'order_number',
+        'sale_channel',
+        'invoice_number',
+        'billed_at',
         'customer_id',
         'customer_name',
         'customer_email',
@@ -19,6 +22,7 @@ class Order extends Model
         'status',
         'subtotal',
         'shipping_charge',
+        'discount_amount',
         'total_amount',
         'notes',
     ];
@@ -40,7 +44,9 @@ class Order extends Model
             'longitude' => 'decimal:7',
             'subtotal' => 'decimal:2',
             'shipping_charge' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
+            'billed_at' => 'datetime',
         ];
     }
 }

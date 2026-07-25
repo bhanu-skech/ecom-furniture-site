@@ -3,19 +3,26 @@
 namespace App\Http\Controllers\frontend;
 
 use App\Http\Controllers\Controller;
-use App\Services\FurnitureCategoryCatalog;
+use App\Models\Category;
+use App\Models\FurnitureCategory;
 
 class CategoryPageController extends Controller
 {
     public function index()
     {
-        $categories = collect(FurnitureCategoryCatalog::all())
-            ->map(function (array $item) {
-                $item['url'] = FurnitureCategoryCatalog::shopUrlFor($item);
+        $categories = Category::where('status', 1)
+            ->withCount('activeProducts')
+            ->with('activeMainCategories')
+            ->orderBy('name')
+            ->get();
+        $mainCategories = FurnitureCategory::where('status', 1)
+            ->with(['activeSubcategories' => function ($query) {
+                $query->withCount('activeProducts')->orderBy('name');
+            }])
+            ->withCount('activeSubcategories')
+            ->orderBy('name')
+            ->get();
 
-                return $item;
-            });
-
-        return view('frontend.categories.index', compact('categories'));
+        return view('frontend.categories.index', compact('categories', 'mainCategories'));
     }
 }

@@ -25,7 +25,19 @@ class SettingController extends Controller
 
     public function update(Request $request)
     {
-        $settings = Setting::first();
+        $data = $request->validate([
+            'store_name' => 'nullable|string|max:255',
+            'store_email' => 'nullable|email|max:255',
+            'store_phone' => 'nullable|string|max:30',
+            'address' => 'nullable|string|max:1000',
+            'theme' => 'required|in:light,orange,dark',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $settings = Setting::firstOrCreate([], [
+            'store_name' => 'S. Kumar Furniture',
+            'theme' => 'light',
+        ]);
 
         if ($request->hasFile('logo')) {
             if ($settings->logo) {
@@ -33,16 +45,10 @@ class SettingController extends Controller
             }
 
             $logoPath = $request->file('logo')->store('admin-logo', 'public');
-            $settings->logo = $logoPath;
+            $data['logo'] = $logoPath;
         }
 
-        $settings->update([
-            'store_name'  => $request->store_name,
-            'store_email' => $request->store_email,
-            'store_phone' => $request->store_phone,
-            'address'     => $request->address,
-            'theme'       => $request->theme
-        ]);
+        $settings->update($data);
 
         return back()->with('success', 'Settings saved successfully');
     }

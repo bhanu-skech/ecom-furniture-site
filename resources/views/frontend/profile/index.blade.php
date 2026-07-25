@@ -4,75 +4,55 @@
 
 @section('content')
 
+@php($customer = auth('customer')->user())
+
 <section class="profile-page py-5">
     <div class="container">
+        <div class="page-heading-row">
+            <div>
+                <h3>My Profile</h3>
+                <p>Your account and order shortcuts.</p>
+            </div>
+            <a href="{{ route('customer.orders.index') }}" class="btn theme-btn-outline btn-sm">My Orders</a>
+        </div>
 
-        <div class="row">
-
-            {{-- LEFT CARD --}}
-            <div class="col-md-4 mb-4">
+        <div class="row g-4">
+            <div class="col-lg-4">
                 <div class="profile-card text-center">
-
                     <div class="profile-avatar">
                         <i class="bi bi-person-circle"></i>
                     </div>
-
-                    <h5 class="mt-3">
-                        {{ auth('customer')->user()->name }}
-                    </h5>
-
-                    <p class="text-muted">
-                        {{ auth('customer')->user()->email ?? auth('customer')->user()->phone }}
-                    </p>
-
+                    <h5 class="mt-3">{{ $customer->name }}</h5>
+                    <p class="text-muted mb-0">{{ $customer->email ?? $customer->phone }}</p>
                 </div>
             </div>
 
-            {{-- RIGHT CARD --}}
-            <div class="col-md-8">
+            <div class="col-lg-8">
                 <div class="profile-card">
-
                     <h5 class="mb-4">Account Details</h5>
 
-                    <form method="POST" action="#">
-                        @csrf
-
-                        <div class="row">
-
-                            <div class="col-md-6 mb-3">
-                                <label>Name</label>
-                                <input type="text" class="form-control" value="{{ auth('customer')->user()->name }}"
-                                    disabled>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label>Email</label>
-                                <input type="text" class="form-control" value="{{ auth('customer')->user()->email }}"
-                                    disabled>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label>Phone</label>
-                                <input type="text" class="form-control" value="{{ auth('customer')->user()->phone }}"
-                                    disabled>
-                            </div>
-
+                    <div class="profile-detail-grid">
+                        <div>
+                            <span>Name</span>
+                            <strong>{{ $customer->name }}</strong>
                         </div>
+                        <div>
+                            <span>Email</span>
+                            <strong>{{ $customer->email ?? '-' }}</strong>
+                        </div>
+                        <div>
+                            <span>Phone</span>
+                            <strong>{{ $customer->phone ?? '-' }}</strong>
+                        </div>
+                    </div>
 
-                        <button class="btn btn-outline-dark mt-3" disabled>
-                            Edit Profile (Coming Soon)
-                        </button>
-                        <a href="{{ route('customer.orders.index') }}" class="btn btn-dark mt-3">
-                            View My Orders
-                        </a>
-
-                    </form>
-
+                    <div class="profile-actions">
+                        <a href="{{ route('customer.orders.index') }}" class="btn btn-dark">View My Orders</a>
+                        <a href="{{ route('contact') }}?subject=Profile%20update" class="btn theme-btn-outline">Request Profile Update</a>
+                    </div>
                 </div>
             </div>
-
         </div>
-
     </div>
 </section>
 

@@ -1,99 +1,99 @@
 document.addEventListener('DOMContentLoaded', function () {
+    const teal = '#0895ab';
+    const orange = '#f97316';
+    const soft = '#fdecd8';
 
-    // ===== SALES BAR CHART =====
-    if (typeof salesLabels !== 'undefined') {
-        const bar = document.getElementById('salesBarChart');
-        if (bar) {
-            new Chart(bar, {
-                type: 'bar',
-                data: {
-                    labels: salesLabels,
-                    datasets: [{
-                        label: 'Sales',
-            data: salesData,
-            backgroundColor: '#0895ab',
-
-            // 🔥 BAR THICKNESS CONTROL
-            barThickness: 16,        // 👈 exact bar width
-            maxBarThickness: 20,
-            borderRadius: 6
-                    }]
-                },
-               options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-        y: { grid: { color: '#f3f4f6' } },
-        x: { grid: { display: false } }
-    }
-}
-
-
-            });
-        }
-    }
-
-    // ===== REVENUE CIRCULAR =====
-const revenue = document.getElementById('revenueChart');
-if (revenue) {
-    new Chart(revenue, {
-        type: 'doughnut',
-        data: {
-            datasets: [{
-                data: [45000, 55000], // earned vs remaining
-                backgroundColor: ['#0895ab', '#fdecd8'],
-                borderWidth: 0
-            }]
-        },
-        options: {
-            cutout: '75%',
-            plugins: {
-                legend: { display: false }
+    const salesBar = document.getElementById('salesBarChart');
+    if (salesBar && typeof Chart !== 'undefined') {
+        new Chart(salesBar, {
+            type: 'bar',
+            data: {
+                labels: window.salesLabels || [],
+                datasets: [{
+                    label: 'Revenue',
+                    data: window.salesData || [],
+                    backgroundColor: teal,
+                    barThickness: 18,
+                    maxBarThickness: 24,
+                    borderRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: '#f3f4f6' }, ticks: { callback: value => '₹' + Number(value).toLocaleString('en-IN') } },
+                    x: { grid: { display: false } }
+                }
             }
-        }
-    });
-}
+        });
+    }
 
-
-    // ===== TARGET CIRCULAR =====
     const target = document.getElementById('targetChart');
-    if (target) {
+    if (target && typeof Chart !== 'undefined') {
+        const achieved = Number(window.targetPercent || 0);
         new Chart(target, {
             type: 'doughnut',
             data: {
                 datasets: [{
-                    data: [69, 31],
-                    backgroundColor: ['#0895ab', '#fdecd8'],
+                    data: [achieved, Math.max(0, 100 - achieved)],
+                    backgroundColor: [teal, soft],
                     borderWidth: 0
                 }]
             },
             options: {
                 cutout: '70%',
-                plugins: { legend: { display: false } }
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
             }
         });
     }
 
-    // ===== MONTHLY LINE =====
-    const line = document.getElementById('monthlyLineChart');
-    if (line) {
-        new Chart(line, {
+    const revenue = document.getElementById('revenueChart');
+    if (revenue && typeof Chart !== 'undefined') {
+        const earned = Number(window.currentMonthRevenue || 0);
+        const targetValue = Math.max(Number(window.salesTarget || 0), earned, 1);
+        new Chart(revenue, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [earned, Math.max(0, targetValue - earned)],
+                    backgroundColor: [teal, soft],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                cutout: '75%',
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+            }
+        });
+    }
+
+    const monthlyLine = document.getElementById('monthlyLineChart');
+    if (monthlyLine && typeof Chart !== 'undefined') {
+        new Chart(monthlyLine, {
             type: 'line',
             data: {
-                labels: monthlyLabels,
+                labels: window.monthlyLabels || [],
                 datasets: [{
-                    data: monthlyData,
-                    borderColor: '#f97316',
+                    data: window.monthlyData || [],
+                    borderColor: orange,
+                    backgroundColor: 'rgba(249, 115, 22, 0.12)',
                     tension: 0.4,
-                    fill: false
+                    fill: true,
+                    pointRadius: 4,
+                    pointBackgroundColor: orange
                 }]
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: false
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
+                    x: { grid: { display: false } }
+                }
             }
         });
     }
-
 });

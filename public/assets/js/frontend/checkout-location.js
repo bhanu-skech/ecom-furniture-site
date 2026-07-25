@@ -73,7 +73,7 @@
   if (useBtn) {
     useBtn.addEventListener('click', function () {
       if (!navigator.geolocation) {
-        alert('Geolocation is not supported by your browser.');
+        window.showSiteToast?.('Geolocation is not supported by your browser.', 'error');
         return;
       }
 
@@ -87,7 +87,7 @@
           useBtn.innerHTML = '<i class="bi bi-geo-alt-fill"></i> Use my location';
         },
         function () {
-          alert('Unable to get your location. Please allow location access or pick on the map.');
+          window.showSiteToast?.('Unable to get your location. Please allow location access or pick on the map.', 'error');
           useBtn.disabled = false;
           useBtn.innerHTML = '<i class="bi bi-geo-alt-fill"></i> Use my location';
         },
@@ -100,7 +100,7 @@
     form.addEventListener('submit', function (e) {
       if (!latInput.value || !lngInput.value) {
         e.preventDefault();
-        alert('Please pick your delivery location on the map.');
+        window.showSiteToast?.('Please pick your delivery location on the map.', 'error');
         mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     });

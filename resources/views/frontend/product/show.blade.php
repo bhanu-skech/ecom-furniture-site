@@ -5,6 +5,13 @@
 @section('content')
 
 <div class="container py-5">
+    @php
+    $galleryImages = collect([$product->image])
+        ->merge($product->images->pluck('image'))
+        ->filter()
+        ->unique()
+        ->values();
+    @endphp
 
     <!-- BREADCRUMB -->
     <nav class="mb-4">
@@ -23,19 +30,21 @@
             <div class="product-image-zoom">
 
                 <div class="img-preview">
-                    <img id="mainImage" src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}">
+                    <img id="mainImage" src="{{ $galleryImages->isNotEmpty() ? asset('storage/'.$galleryImages->first()) : asset('assets/images/logo.png') }}" alt="{{ $product->name }}">
                 </div>
 
                 <div class="zoom-overlay" id="zoomPreview"></div>
             </div>
 
             <!-- GALLERY -->
-            @if($product->images && $product->images->count())
-            <div class="row g-2 mt-2">
-                @foreach($product->images as $img)
-                <div class="col-3">
-                    <img src="{{ asset('storage/'.$img->image) }}" class="w-100 rounded thumb"
-                        style="height:90px;object-fit:cover;cursor:pointer;">
+            @if($galleryImages->count() > 1)
+            <div class="product-gallery mt-3">
+                @foreach($galleryImages as $image)
+                <div>
+                    <button type="button" class="product-gallery-thumb {{ $loop->first ? 'active' : '' }}"
+                        data-full="{{ asset('storage/'.$image) }}" aria-label="View {{ $product->name }} image {{ $loop->iteration }}">
+                        <img src="{{ asset('storage/'.$image) }}" alt="{{ $product->name }} image {{ $loop->iteration }}">
+                    </button>
                 </div>
                 @endforeach
             </div>
@@ -62,7 +71,7 @@
             </p>
 
             <p class="text-muted">
-                {{ $product->short_description ?? 'Premium quality furniture for modern homes.' }}
+                {{ $product->short_description ?? 'Quality furniture selected for everyday comfort and long-lasting use.' }}
             </p>
 
             <!-- QTY -->
@@ -129,10 +138,8 @@
 <script>
     /* ADD TO CART */
     function addToCart(id) {
-
         const qty = document.getElementById("qtyInput").value;
         const token = document.querySelector('meta[name="csrf-token"]')?.content;
-
 
         fetch('/cart/add', {
                 method: 'POST',
@@ -146,12 +153,18 @@
                 })
             })
             .then(r => r.json())
-            .then(() => {
+            .then(data => {
+                if (!data.success) {
+                    throw new Error(data.message || 'Unable to add this product to cart.');
+                }
                 window.location.href = "/cart";
+            })
+            .catch(error => {
+                window.showSiteToast?.(error.message, 'error');
             });
+    }
 
-
-
+    document.addEventListener('DOMContentLoaded', () => {
         const minus = document.getElementById('qtyMinus');
         const plus = document.getElementById('qtyPlus');
         const input = document.getElementById('qtyInput');
@@ -171,25 +184,23 @@
 
         }
 
-        /* TOAST */
-
-        function showToast(msg) {
-            const toast = document.createElement("div");
-            toast.innerText = msg;
-            toast.style.cssText =
-                "position:fixed;bottom:30px;right:30px;background:#111;color:#fff;padding:12px 20px;border-radius:6px;z-index:9999;";
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 2000);
-        }
-
         /* THUMB CLICK */
+        const mainImage = document.getElementById("mainImage");
 
-        document.querySelectorAll(".thumb").forEach(img => {
-            img.addEventListener("click", () => {
-                document.getElementById("mainImage").src = img.src;
+        document.querySelectorAll(".product-gallery-thumb").forEach(thumb => {
+            thumb.addEventListener("click", () => {
+                mainImage.src = thumb.dataset.full;
+                const zoomPreview = document.getElementById("zoomPreview");
+                if (zoomPreview) {
+                    zoomPreview.style.backgroundImage = `url(${thumb.dataset.full})`;
+                }
+                document.querySelectorAll(".product-gallery-thumb").forEach(item => {
+                    item.classList.remove("active");
+                });
+                thumb.classList.add("active");
             });
         });
-    }
+    });
 </script>
 
 @endsection

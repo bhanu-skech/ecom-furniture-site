@@ -24,4 +24,27 @@ class Category extends Model
             $category->slug = Str::slug($category->name);
         });
     }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    public function activeProducts()
+    {
+        return $this->hasMany(Product::class)->where('status', 1);
+    }
+
+    public function mainCategories()
+    {
+        return $this->belongsToMany(FurnitureCategory::class, 'category_furniture_category')
+            ->withTimestamps();
+    }
+
+    public function activeMainCategories()
+    {
+        return $this->belongsToMany(FurnitureCategory::class, 'category_furniture_category')
+            ->where('furniture_categories.status', 1)
+            ->withTimestamps();
+    }
 }

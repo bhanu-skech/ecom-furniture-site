@@ -68,10 +68,17 @@
                 </a>
             </li>
 
+            <li class="{{ request()->routeIs('admin.furniture-categories.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.furniture-categories.index') }}">
+                    <span class="icon-box"><i class="bi bi-diagram-3"></i></span>
+                    <span class="menu-text">Main Categories</span>
+                </a>
+            </li>
+
             <li class="{{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.categories.index') }}">
                     <span class="icon-box"><i class="bi bi-tags"></i></span>
-                    <span class="menu-text">Categories</span>
+                    <span class="menu-text">Subcategories</span>
                 </a>
             </li>
             @endif

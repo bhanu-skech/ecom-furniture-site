@@ -10,6 +10,8 @@ class productController extends Controller
 {
     public function show(Product $product)
     {
+        $product->load(['category', 'images']);
+
         // security: only active products
         abort_if($product->status != 1, 404);
 

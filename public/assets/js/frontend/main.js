@@ -91,6 +91,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 
+window.showSiteToast = function (message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `site-toast site-toast-${type}`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+
+  requestAnimationFrame(() => toast.classList.add('show'));
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 250);
+  }, 3000);
+};
+
 /* =====================================================
    GLOBAL FUNCTIONS (HTML se call hone wale)
 ===================================================== */
@@ -122,9 +135,10 @@ function validateRegisterLogin() {
   const el = document.getElementById("registerLogin");
   const err = document.getElementById("registerLoginError");
   if (el && err) {
-    err.textContent = isEmailOrPhone(el.value)
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    err.textContent = emailRegex.test(el.value)
       ? ""
-      : "Enter valid email or phone number";
+      : "Enter a valid email address";
   }
 }
 
@@ -173,13 +187,21 @@ function sendRegisterOtp() {
       password: password.value
     })
   })
-  .then(res => res.json())
+  .then(async res => {
+    const data = await res.json();
+    if (!res.ok || !data.success) throw data;
+    return data;
+  })
   .then(data => {
     if (data.success && otpBox) {
       otpBox.style.display = 'block';
+      window.showSiteToast?.(data.message || 'OTP sent successfully', 'success');
     } else {
-      alert(data.message || 'Something went wrong');
+      window.showSiteToast?.(data.message || 'Something went wrong', 'error');
     }
+  })
+  .catch(error => {
+    window.showSiteToast?.(error.message || 'Unable to send OTP', 'error');
   });
 }
 
@@ -229,41 +251,15 @@ if (userToggle && userDropdown) {
   });
 }
 
-// quantity increment decrement
-
-document.addEventListener('DOMContentLoaded', () => {
-
-  const qtyInput = document.getElementById('qtyInput');
-  const plus = document.getElementById('qtyPlus');
-  const minus = document.getElementById('qtyMinus');
-
-  if (!qtyInput || !plus || !minus) return;
-
-  const max = parseInt(qtyInput.getAttribute('max'));
-
-  plus.addEventListener('click', () => {
-    let val = parseInt(qtyInput.value);
-    if (val < max) qtyInput.value = val + 1;
-  });
-
-  minus.addEventListener('click', () => {
-    let val = parseInt(qtyInput.value);
-    if (val > 1) qtyInput.value = val - 1;
-  });
-
-});
-
-
 //Zoom pan product image preview
 const mainImg = document.getElementById('mainImage');
 const zoomBox = document.getElementById('zoomPreview');
 
 if (mainImg && zoomBox) {
 
-  zoomBox.style.backgroundImage = `url(${mainImg.src})`;
-
   mainImg.addEventListener('mousemove', (e) => {
     zoomBox.style.display = 'block';
+    zoomBox.style.backgroundImage = `url(${mainImg.src})`;
 
     const rect = mainImg.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -276,5 +272,3 @@ if (mainImg && zoomBox) {
     zoomBox.style.display = 'none';
   });
 }
-
-

@@ -159,4 +159,14 @@ class ProductController extends Controller
         $product->delete();
         return back()->with('success', 'Product deleted');
     }
+
+    public function destroyImage(ProductImage $image)
+    {
+        if (str_starts_with($image->image, 'products/gallery/') && Storage::disk('public')->exists($image->image)) {
+            Storage::disk('public')->delete($image->image);
+        }
+        $image->delete();
+
+        return back()->with('success', 'Gallery image deleted successfully');
+    }
 }

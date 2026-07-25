@@ -22,18 +22,16 @@ class SocialAuthController extends Controller
     {
         abort_unless(in_array($provider, self::ALLOWED, true), 404);
 
-        $clientId = match ($provider) {
-            'google' => config('services.google.client_id'),
-            'facebook' => config('services.facebook.client_id'),
-            default => null,
-        };
+        $clientId = config("services.{$provider}.client_id");
+        $clientSecret = config("services.{$provider}.client_secret");
 
-        if (empty($clientId)) {
+        if (empty($clientId) || empty($clientSecret)) {
             return redirect()
                 ->route('login')
                 ->withErrors([
-                    'login' => ucfirst($provider).' login is not configured. Add '
-                        .strtoupper($provider).'_CLIENT_ID (and secret) to your .env file, then run: php artisan config:clear',
+                    'login' => ucfirst($provider) . ' login is not configured. Add '
+                        . strtoupper($provider) . '_CLIENT_ID and '
+                        . strtoupper($provider) . '_CLIENT_SECRET to your .env file, then run: php artisan config:clear',
                 ]);
         }
 

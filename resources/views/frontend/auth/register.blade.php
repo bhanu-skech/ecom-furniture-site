@@ -13,7 +13,7 @@
         </div>
 
         <h2>Create your account</h2>
-        <p class="auth-sub">Register to get started</p>
+        <p class="auth-sub">Get your OTP by email and start shopping faster.</p>
 
         <form onsubmit="event.preventDefault(); sendRegisterOtp();">
             @csrf
@@ -24,17 +24,16 @@
                 <input type="text" id="name" placeholder="Your name" required>
             </div>
 
-            <!-- EMAIL OR PHONE -->
             <div class="auth-field">
-                <label>Email or Phone</label>
-                <input type="text" id="registerLogin" placeholder="Email or phone" required>
+                <label>Email Address</label>
+                <input type="email" id="registerLogin" placeholder="you@example.com" onkeyup="validateRegisterLogin()" required>
                 <small class="error-text" id="registerLoginError"></small>
             </div>
 
             <!-- PASSWORD -->
             <div class="auth-field password-field">
                 <label>Password</label>
-                <input type="password" id="registerPassword" placeholder="Create password" required>
+                <input type="password" id="registerPassword" placeholder="Create password" onkeyup="validateRegisterPassword(); validateConfirmPassword();" required>
 
                 <button type="button" class="toggle-password" onclick="togglePassword('registerPassword', this)">
                     <i class="bi bi-eye"></i>
@@ -46,7 +45,7 @@
             <!-- CONFIRM PASSWORD -->
             <div class="auth-field password-field">
                 <label>Confirm Password</label>
-                <input type="password" id="registerConfirmPassword" placeholder="Confirm password" required>
+                <input type="password" id="registerConfirmPassword" placeholder="Confirm password" onkeyup="validateConfirmPassword()" required>
 
                 <button type="button" class="toggle-password" onclick="togglePassword('registerConfirmPassword', this)">
                     <i class="bi bi-eye"></i>
@@ -73,7 +72,7 @@
             </div>
 
             <!-- OTP BOX -->
-            <div class="auth-field" id="otpBox" style="display:none;">
+            <div class="auth-field auth-otp-box" id="otpBox" style="display:none;">
                 <label>Enter OTP</label>
                 <input type="text" id="otp" placeholder="6 digit OTP">
 
